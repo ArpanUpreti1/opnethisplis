@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- All visible text, names and the song file path live in `src/story/config.ts`; scenes never hard-code copy. Why: the owner edits wording in one place.
+- The storybook is client-only: `src/routes/index.tsx` lazy-loads `src/components/story/Storybook.tsx` behind `<ClientOnly>`; scenes are in `src/components/story/scenes/`, cats in `src/components/cats/`. Why: GSAP, Three.js and Web Audio need the browser.
+- Every GSAP timeline is built in full, then jumped to its end with `tl.progress(1)` when `prefersReducedMotion()` is true. Why: reduced-motion users get the same end state without the movement.
+- Three.js stays in the single lazy `HeartsLayer`, which renders nothing if WebGL fails. Why: the story must work without 3D.
+- WebGL and confetti colours come from `story.palette` (hex); everything else uses the tokens in `src/styles.css`.

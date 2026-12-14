@@ -70,42 +70,67 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-cream: var(--cream);
+  --color-paper: var(--paper);
+  --color-sticker: var(--sticker);
+  --color-blush: var(--blush);
+  --color-blush-deep: var(--blush-deep);
+  --color-sage: var(--sage);
+  --color-sage-deep: var(--sage-deep);
+  --color-cocoa: var(--cocoa);
+  --color-cocoa-soft: var(--cocoa-soft);
+}
+
+@theme {
+  --font-hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
+  --radius: 0.875rem;
+  /* Scrapbook palette: cream, blush, sage, cocoa. */
+  --cream: oklch(0.955 0.028 85);
+  --paper: oklch(0.985 0.016 88);
+  --sticker: oklch(1 0 0);
+  --blush: oklch(0.87 0.055 18);
+  --blush-deep: oklch(0.73 0.105 18);
+  --sage: oklch(0.82 0.05 145);
+  --sage-deep: oklch(0.62 0.065 145);
+  --cocoa: oklch(0.36 0.05 50);
+  --cocoa-soft: oklch(0.6 0.06 55);
+
+  --background: var(--cream);
+  --foreground: var(--cocoa);
+  --card: var(--paper);
+  --card-foreground: var(--cocoa);
+  --popover: var(--paper);
+  --popover-foreground: var(--cocoa);
+  --primary: var(--cocoa);
+  --primary-foreground: var(--cream);
+  --secondary: var(--blush);
+  --secondary-foreground: var(--cocoa);
+  --muted: oklch(0.925 0.028 85);
+  --muted-foreground: oklch(0.48 0.045 50);
+  --accent: var(--sage);
+  --accent-foreground: var(--cocoa);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
+  --border: oklch(0.85 0.035 70);
+  --input: oklch(0.85 0.035 70);
+  --ring: var(--sage-deep);
+  --chart-1: var(--blush-deep);
+  --chart-2: var(--sage-deep);
+  --chart-3: var(--cocoa);
+  --chart-4: var(--blush);
+  --chart-5: var(--sage);
+  --sidebar: var(--paper);
+  --sidebar-foreground: var(--cocoa);
+  --sidebar-primary: var(--cocoa);
+  --sidebar-primary-foreground: var(--cream);
+  --sidebar-accent: var(--sage);
+  --sidebar-accent-foreground: var(--cocoa);
+  --sidebar-border: oklch(0.85 0.035 70);
+  --sidebar-ring: var(--sage-deep);
 }
 
 .dark {
@@ -151,6 +176,204 @@
 
   body {
     background-color: var(--color-background);
+    /* paper grain */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.2 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
+}
+
+/* ---------- scrapbook pieces ---------- */
+
+@utility paper-card {
+  background-color: var(--paper);
+  border: 2.5px solid var(--cocoa);
+  border-radius: 14px 18px 12px 20px / 18px 12px 20px 14px;
+  box-shadow: 4px 5px 0 color-mix(in oklab, var(--cocoa) 22%, transparent);
+}
+
+@utility washi {
+  background-image: repeating-linear-gradient(
+    45deg,
+    color-mix(in oklab, var(--sage-deep) 70%, transparent) 0 7px,
+    color-mix(in oklab, var(--sage) 85%, transparent) 7px 14px
+  );
+  clip-path: polygon(4% 0, 100% 0, 96% 25%, 100% 50%, 96% 75%, 100% 100%, 0 100%, 4% 75%, 0 50%, 4% 25%);
+}
+
+@utility washi-blush {
+  background-image: repeating-linear-gradient(
+    45deg,
+    color-mix(in oklab, var(--blush-deep) 75%, transparent) 0 7px,
+    color-mix(in oklab, var(--blush) 88%, transparent) 7px 14px
+  );
+  clip-path: polygon(4% 0, 100% 0, 96% 25%, 100% 50%, 96% 75%, 100% 100%, 0 100%, 4% 75%, 0 50%, 4% 25%);
+}
+
+@utility torn-edge {
+  clip-path: polygon(
+    0 0, 100% 0, 100% 96%, 94% 100%, 88% 96%, 81% 100%, 74% 97%, 66% 100%, 58% 96%, 50% 100%,
+    42% 97%, 34% 100%, 26% 96%, 18% 100%, 11% 97%, 5% 100%, 0 96%
+  );
+}
+
+@utility sticker-shadow {
+  filter: drop-shadow(0 3px 2px color-mix(in oklab, var(--cocoa) 28%, transparent));
+}
+
+@utility lamp-glow {
+  background-image: radial-gradient(circle at 50% 60%, color-mix(in oklab, var(--cream) 38%, transparent), transparent 68%);
+}
+
+@utility typing-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background-color: var(--cocoa-soft);
+  animation: dot-bounce 0.9s ease-in-out infinite;
+}
+
+@utility voice-bar {
+  width: 4px;
+  border-radius: 999px;
+  background-color: var(--cocoa);
+  transform-origin: center;
+  animation: bar-pulse 0.8s ease-in-out infinite;
+}
+
+/* ---------- cat idle life ---------- */
+
+.cat-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cat-blink 4.6s infinite;
+}
+.cat-eyes {
+  transition: transform 0.12s ease-out;
+}
+.cat-tail {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: tail-flick 3.4s ease-in-out infinite;
+}
+.cat-ear-twitch {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: ear-twitch 5.5s ease-in-out infinite;
+}
+.cat-knead .cat-paw-l {
+  animation: knead 0.9s ease-in-out infinite;
+}
+.cat-knead .cat-paw-r {
+  animation: knead 0.9s ease-in-out 0.45s infinite;
+}
+.cat-purr {
+  animation: purr 0.09s linear 14 alternate;
+}
+.record {
+  animation: record-spin 2.6s linear infinite;
+}
+.zzz {
+  animation: zzz 2.4s ease-in-out infinite;
+}
+.bubble-pop {
+  animation: bubble-pop 0.55s cubic-bezier(0.34, 1.7, 0.5, 1) both;
+}
+.heart-drop {
+  animation: heart-drop 1.4s cubic-bezier(0.3, 0, 0.6, 1) both;
+}
+.float-heart {
+  opacity: 0;
+  animation: float-heart 4.2s ease-in infinite;
+}
+.peek-right {
+  animation: peek-right 6s ease-in-out infinite;
+}
+.peek-left {
+  animation: peek-left 6s ease-in-out infinite;
+}
+
+@keyframes cat-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.08); }
+}
+@keyframes tail-flick {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  70% { transform: rotate(14deg); }
+  80% { transform: rotate(-8deg); }
+  90% { transform: rotate(6deg); }
+}
+@keyframes ear-twitch {
+  0%, 86%, 100% { transform: rotate(0deg); }
+  89% { transform: rotate(-12deg); }
+  93% { transform: rotate(5deg); }
+}
+@keyframes knead {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes purr {
+  from { transform: translateX(-1.5px); }
+  to { transform: translateX(1.5px); }
+}
+@keyframes record-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes zzz {
+  0% { transform: translate(0, 6px) scale(0.7); opacity: 0; }
+  40% { opacity: 1; }
+  100% { transform: translate(10px, -16px) scale(1.1); opacity: 0; }
+}
+@keyframes bubble-pop {
+  0% { transform: scale(0) rotate(-10deg); opacity: 0; }
+  60% { transform: scale(1.15) rotate(3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes heart-drop {
+  0% { transform: translate(-50%, 0) scale(0); opacity: 0; }
+  20% { transform: translate(-50%, -34px) scale(1.3); opacity: 1; }
+  70% { transform: translate(-50%, 60px) scale(1) rotate(12deg); opacity: 1; }
+  80% { transform: translate(-50%, 52px) scale(1.15, 0.8) rotate(8deg); }
+  100% { transform: translate(-50%, 60px) scale(1) rotate(10deg); opacity: 0; }
+}
+@keyframes float-heart {
+  0% { transform: translateY(0) scale(0.5) rotate(-10deg); opacity: 0; }
+  15% { opacity: 0.9; }
+  100% { transform: translateY(-240px) scale(1.1) rotate(14deg); opacity: 0; }
+}
+@keyframes dot-bounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-7px); }
+}
+@keyframes bar-pulse {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1); }
+}
+@keyframes peek-right {
+  0%, 15%, 100% { transform: translateX(100%) rotate(-14deg); }
+  30%, 75% { transform: translateX(46%) rotate(-14deg); }
+  90% { transform: translateX(100%) rotate(-14deg); }
+}
+@keyframes peek-left {
+  0%, 15%, 100% { transform: translateX(-100%) rotate(14deg); }
+  30%, 75% { transform: translateX(-46%) rotate(14deg); }
+  90% { transform: translateX(-100%) rotate(14deg); }
+}
+
+/* Rest while the tab is hidden. */
+[data-paused] * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .float-heart { opacity: 0.8; }
+  .peek-right { transform: translateX(46%) rotate(-14deg); animation: none !important; }
+  .peek-left { transform: translateX(-46%) rotate(14deg); animation: none !important; }
 }
