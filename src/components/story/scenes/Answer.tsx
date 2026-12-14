@@ -35,10 +35,32 @@ function YesScene({ onAgain }: { onAgain: () => void }) {
     ];
     const ctx = gsap.context(() => {
       if (prefersReducedMotion()) return;
-      gsap.from(".yes-note", { scale: 0, rotation: -12, duration: 0.9, ease: "elastic.out(1, 0.5)", delay: 0.5 });
+      gsap.from(".yes-note", {
+        scale: 0,
+        rotation: -12,
+        duration: 0.9,
+        ease: "elastic.out(1, 0.5)",
+        delay: 0.5,
+      });
       gsap.set(".yes-cat", { transformOrigin: "50% 100%" });
-      gsap.to(".yes-cat", { rotation: 9, duration: 0.4, ease: "sine.inOut", yoyo: true, repeat: -1, stagger: 0.13, startAt: { rotation: -9 } });
-      gsap.to(".yes-hop", { y: -18, duration: 0.2, ease: "power2.out", yoyo: true, repeat: -1, repeatDelay: 0.4, stagger: 0.2 });
+      gsap.to(".yes-cat", {
+        rotation: 9,
+        duration: 0.4,
+        ease: "sine.inOut",
+        yoyo: true,
+        repeat: -1,
+        stagger: 0.13,
+        startAt: { rotation: -9 },
+      });
+      gsap.to(".yes-hop", {
+        y: -18,
+        duration: 0.2,
+        ease: "power2.out",
+        yoyo: true,
+        repeat: -1,
+        repeatDelay: 0.4,
+        stagger: 0.2,
+      });
     }, root);
     return () => {
       timers.forEach((t) => window.clearTimeout(t));
@@ -52,15 +74,23 @@ function YesScene({ onAgain }: { onAgain: () => void }) {
       <SceneTitle>{story.yes.title}</SceneTitle>
       <div className="pointer-events-none absolute inset-x-0 top-24 h-64" aria-hidden="true">
         {[8, 24, 42, 60, 76, 90].map((left, i) => (
-          <span key={left} className="float-heart absolute bottom-0 block w-6" style={{ left: `${left}%`, animationDelay: `${i * 0.7}s` }}>
+          <span
+            key={left}
+            className="float-heart absolute bottom-0 block w-6"
+            style={{ left: `${left}%`, animationDelay: `${i * 0.7}s` }}
+          >
             <Heart className={i % 2 ? "fill-blush" : "fill-blush-deep"} />
           </span>
         ))}
       </div>
       <div className="yes-note paper-card relative mt-8 w-full max-w-[310px] rotate-1 px-6 pt-8 pb-5">
         <Tape blush className="-top-3 left-1/2 -ml-10 -rotate-2" />
-        <p className="font-hand text-4xl leading-snug font-bold break-words text-cocoa">{story.yes.note}</p>
-        <p className="mt-3 text-right font-hand text-3xl font-bold text-cocoa-soft">{story.yes.sign}</p>
+        <p className="font-hand text-4xl leading-snug font-bold break-words text-cocoa">
+          {story.yes.note}
+        </p>
+        <p className="mt-3 text-right font-hand text-3xl font-bold text-cocoa-soft">
+          {story.yes.sign}
+        </p>
       </div>
       <div className="mt-8 flex items-end justify-center gap-1">
         {(
@@ -71,8 +101,8 @@ function YesScene({ onAgain }: { onAgain: () => void }) {
           ] as const
         ).map((c, i) => (
           <div key={c.fur} className="yes-hop">
-            <div className={`yes-cat ${i === 1 ? "w-[120px]" : "w-[92px]"}`}>
-              <Cat fur={c.fur} patch={c.patch} className="block w-full" />
+            <div className={`yes-cat ${i === 1 ? "w-[150px]" : "w-[92px]"}`}>
+              <Cat fur={c.fur} patch={c.patch} happy className="block w-full" />
             </div>
           </div>
         ))}
@@ -89,12 +119,30 @@ function YesScene({ onAgain }: { onAgain: () => void }) {
 }
 
 function NotYetScene() {
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      if (prefersReducedMotion()) return;
+      gsap.from(".cry-cat", { scale: 0.75, y: 18, duration: 0.7, ease: "back.out(1.6)" });
+      gsap.to(".cry-cat", {
+        y: 3,
+        duration: 0.35,
+        ease: "sine.inOut",
+        yoyo: true,
+        repeat: -1,
+        repeatDelay: 1.4,
+      });
+    }, root);
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <div className="flex w-full flex-col items-center pt-6">
-      <div className="w-[150px]">
-        <Cat patch="cocoa" className="block w-full" />
+    <div ref={root} className="flex w-full flex-col items-center pt-4">
+      <div className="cry-cat w-[250px]">
+        <Cat patch="cocoa" crying className="block w-full" />
       </div>
-      <SceneTitle className="mt-8">{story.notYet.title}</SceneTitle>
+      <SceneTitle className="mt-6">{story.notYet.title}</SceneTitle>
       <p className="mt-4 text-center text-xl text-cocoa">{story.notYet.body}</p>
       <p className="mt-4 font-hand text-3xl font-bold text-cocoa-soft">{story.notYet.sign}</p>
     </div>

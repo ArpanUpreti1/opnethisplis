@@ -294,6 +294,12 @@
 .peek-left {
   animation: peek-left 6s ease-in-out infinite;
 }
+.cat-tear {
+  animation: tear-fall 1.6s ease-in infinite;
+}
+.cat-tear-delay {
+  animation-delay: 0.7s;
+}
 
 @keyframes cat-blink {
   0%, 92%, 100% { transform: scaleY(1); }
@@ -360,6 +366,11 @@
   0%, 15%, 100% { transform: translateX(-100%) rotate(14deg); }
   30%, 75% { transform: translateX(-46%) rotate(14deg); }
   90% { transform: translateX(-100%) rotate(14deg); }
+}
+@keyframes tear-fall {
+  0% { transform: translateY(0) scale(0.8); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(18px) scale(1.05); opacity: 0; }
 }
 
 /* Rest while the tab is hidden. */

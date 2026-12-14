@@ -7,17 +7,28 @@ import { prefersReducedMotion, SceneTitle, Tape } from "../ui";
 type CardProps = { onDone: () => void };
 
 /** Runs a card's timeline once, scoped to the card, and reports when it settles. */
-function useCardTimeline(build: (tl: gsap.core.Timeline) => void, onDone: () => void, scroll: boolean) {
+function useCardTimeline(
+  build: (tl: gsap.core.Timeline) => void,
+  onDone: () => void,
+  scroll: boolean,
+) {
   const ref = useRef<HTMLDivElement>(null);
   const done = useRef(onDone);
   done.current = onDone;
   const builder = useRef(build);
   useEffect(() => {
     const reduced = prefersReducedMotion();
-    if (scroll) ref.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+    if (scroll)
+      ref.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ onComplete: () => done.current() });
-      tl.from(ref.current, { scale: 0.6, rotation: -6, opacity: 0, duration: 0.6, ease: "back.out(1.8)" });
+      tl.from(ref.current, {
+        scale: 0.6,
+        rotation: -6,
+        opacity: 0,
+        duration: 0.6,
+        ease: "back.out(1.8)",
+      });
       builder.current(tl);
       if (reduced) tl.progress(1);
     }, ref);
@@ -26,9 +37,24 @@ function useCardTimeline(build: (tl: gsap.core.Timeline) => void, onDone: () => 
   return ref;
 }
 
-function Card({ title, tilt, blush, children, innerRef }: { title: string; tilt: string; blush?: boolean; children: ReactNode; innerRef: React.RefObject<HTMLDivElement | null> }) {
+function Card({
+  title,
+  tilt,
+  blush,
+  children,
+  innerRef,
+}: {
+  title: string;
+  tilt: string;
+  blush?: boolean;
+  children: ReactNode;
+  innerRef: React.RefObject<HTMLDivElement | null>;
+}) {
   return (
-    <div ref={innerRef} className={`paper-card relative w-full max-w-[320px] px-4 pt-6 pb-3 ${tilt}`}>
+    <div
+      ref={innerRef}
+      className={`paper-card relative w-full max-w-[320px] px-4 pt-6 pb-3 ${tilt}`}
+    >
       <Tape {...(blush ? { blush: true } : {})} className="-top-3 left-1/2 -ml-10 -rotate-3" />
       <div className="relative h-40 overflow-hidden rounded-lg bg-cream">{children}</div>
       <h2 className="mt-2 text-center font-hand text-3xl font-bold text-cocoa">{title}</h2>
@@ -44,7 +70,15 @@ function HelloCard({ onDone }: CardProps) {
         .to(".hello-typing", { scale: 0, duration: 0.15 }, "+=1.6")
         .to(".hello-bubble", { scale: 1, duration: 0.7, ease: "elastic.out(1.2, 0.4)" })
         .to(".hello-cat", { scaleY: 0.8, scaleX: 1.12, duration: 0.15 }, "-=0.4")
-        .to(".hello-cat", { y: -36, scaleY: 1.15, scaleX: 0.9, duration: 0.22, ease: "power2.out", yoyo: true, repeat: 3 })
+        .to(".hello-cat", {
+          y: -36,
+          scaleY: 1.15,
+          scaleX: 0.9,
+          duration: 0.22,
+          ease: "power2.out",
+          yoyo: true,
+          repeat: 3,
+        })
         .to(".hello-cat", { scaleY: 0.85, scaleX: 1.1, duration: 0.08 })
         .to(".hello-cat", { scaleY: 1, scaleX: 1, duration: 0.6, ease: "elastic.out(1, 0.4)" });
     },
@@ -54,7 +88,10 @@ function HelloCard({ onDone }: CardProps) {
   return (
     <Card innerRef={ref} title={story.moments.hello.title} tilt="-rotate-1">
       <div className="absolute top-5 left-5">
-        <div className="hello-typing paper-card flex origin-bottom-left items-center gap-1.5 px-4 py-3" aria-hidden="true">
+        <div
+          className="hello-typing paper-card flex origin-bottom-left items-center gap-1.5 px-4 py-3"
+          aria-hidden="true"
+        >
           <span className="typing-dot" />
           <span className="typing-dot [animation-delay:0.15s]" />
           <span className="typing-dot [animation-delay:0.3s]" />
@@ -76,9 +113,18 @@ function MeetingCard({ onDone }: CardProps) {
       tl.set(".meet-a, .meet-b", { transformOrigin: "50% 100%" })
         .fromTo(".meet-a", { x: -190 }, { x: 0, duration: 1.8, ease: "none" })
         .fromTo(".meet-b", { x: 190 }, { x: 0, duration: 1.8, ease: "none" }, "<")
-        .to(".meet-hop", { y: -10, duration: 0.15, ease: "power1.out", yoyo: true, repeat: 11 }, "<")
+        .to(
+          ".meet-hop",
+          { y: -10, duration: 0.15, ease: "power1.out", yoyo: true, repeat: 11 },
+          "<",
+        )
         .to(".meet-a, .meet-b", { scaleY: 0.82, scaleX: 1.12, duration: 0.12 })
-        .to(".meet-a, .meet-b", { scaleY: 1, scaleX: 1, duration: 0.7, ease: "elastic.out(1, 0.4)" })
+        .to(".meet-a, .meet-b", {
+          scaleY: 1,
+          scaleX: 1,
+          duration: 0.7,
+          ease: "elastic.out(1, 0.4)",
+        })
         .to(".meet-a", { rotation: 5, duration: 0.5, ease: "back.out(2)" }, "-=0.4")
         .to(".meet-b", { rotation: -5, duration: 0.5, ease: "back.out(2)" }, "<");
     },
@@ -107,9 +153,24 @@ function VoiceCard({ onDone }: CardProps) {
       tl.set(".cat-ear-l", { rotation: -24, scaleY: 0.7, transformOrigin: "60% 100%" })
         .set(".cat-ear-r", { rotation: 24, scaleY: 0.7, transformOrigin: "40% 100%" })
         .set(".voice-ring", { scale: 0.5, opacity: 0 })
-        .fromTo(".voice-note", { scale: 0 }, { scale: 1, duration: 0.6, ease: "elastic.out(1, 0.5)" })
-        .to(".voice-ring", { scale: 2.4, opacity: 0, duration: 1.4, ease: "power1.out", stagger: { each: 0.35, repeat: 1 }, startAt: { opacity: 0.8 } })
-        .to(".cat-ear-l, .cat-ear-r", { rotation: 0, scaleY: 1.2, duration: 0.25, ease: "power2.out" }, "<0.3")
+        .fromTo(
+          ".voice-note",
+          { scale: 0 },
+          { scale: 1, duration: 0.6, ease: "elastic.out(1, 0.5)" },
+        )
+        .to(".voice-ring", {
+          scale: 2.4,
+          opacity: 0,
+          duration: 1.4,
+          ease: "power1.out",
+          stagger: { each: 0.35, repeat: 1 },
+          startAt: { opacity: 0.8 },
+        })
+        .to(
+          ".cat-ear-l, .cat-ear-r",
+          { rotation: 0, scaleY: 1.2, duration: 0.25, ease: "power2.out" },
+          "<0.3",
+        )
         .to(".cat-ear-l, .cat-ear-r", { scaleY: 1, duration: 0.7, ease: "elastic.out(1.4, 0.3)" })
         .to(".voice-cat", { y: -8, duration: 0.2, yoyo: true, repeat: 1 }, "<");
     },
@@ -120,15 +181,26 @@ function VoiceCard({ onDone }: CardProps) {
     <Card innerRef={ref} title={story.moments.voice.title} tilt="-rotate-1">
       <div className="absolute top-8 left-6 h-14 w-[120px]">
         {[0, 1, 2].map((i) => (
-          <span key={i} className="voice-ring absolute inset-0 rounded-full border-[3px] border-sage-deep" aria-hidden="true" />
+          <span
+            key={i}
+            className="voice-ring absolute inset-0 rounded-full border-[3px] border-sage-deep"
+            aria-hidden="true"
+          />
         ))}
-        <div className="voice-note paper-card absolute inset-0 flex items-center gap-2 bg-sage px-3" aria-hidden="true">
+        <div
+          className="voice-note paper-card absolute inset-0 flex items-center gap-2 bg-sage px-3"
+          aria-hidden="true"
+        >
           <svg viewBox="0 0 12 14" className="w-3 shrink-0">
             <path d="M1 1 L11 7 L1 13 Z" className="fill-cocoa" />
           </svg>
           <span className="flex h-8 flex-1 items-center justify-between">
             {[0.5, 0.9, 0.6, 1, 0.7, 0.4, 0.8, 0.5].map((h, i) => (
-              <span key={i} className="voice-bar" style={{ height: `${h * 100}%`, animationDelay: `${i * 0.09}s` }} />
+              <span
+                key={i}
+                className="voice-bar"
+                style={{ height: `${h * 100}%`, animationDelay: `${i * 0.09}s` }}
+              />
             ))}
           </span>
         </div>
@@ -140,14 +212,25 @@ function VoiceCard({ onDone }: CardProps) {
   );
 }
 
-const PAW_SPOTS = ["-translate-x-5 -rotate-12", "translate-x-5 rotate-12", "-translate-x-5 -rotate-12", "translate-x-5 rotate-12"];
+const PAW_SPOTS = [
+  "-translate-x-5 -rotate-12",
+  "translate-x-5 rotate-12",
+  "-translate-x-5 -rotate-12",
+  "translate-x-5 rotate-12",
+];
 
 function PawTrail({ onFollow, followed }: { onFollow: () => void; followed: boolean }) {
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline();
-      tl.from(".paw", { scale: 2.2, opacity: 0, duration: 0.3, ease: "back.out(3)", stagger: 0.22 }).from(".paw-label", { opacity: 0, y: -6, duration: 0.3 });
+      tl.from(".paw", {
+        scale: 2.2,
+        opacity: 0,
+        duration: 0.3,
+        ease: "back.out(3)",
+        stagger: 0.22,
+      }).from(".paw-label", { opacity: 0, y: -6, duration: 0.3 });
       if (prefersReducedMotion()) tl.progress(1);
     }, ref);
     return () => ctx.revert();

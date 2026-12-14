@@ -2,14 +2,25 @@ import gsap from "gsap";
 import { useEffect, useRef, useState } from "react";
 import { Cat } from "@/components/cats/Cat";
 import { story } from "@/story/config";
-import { prefersReducedMotion, SceneTitle, SpringButton } from "../ui";
+import { PhotoPolaroid, prefersReducedMotion, SceneTitle, SpringButton } from "../ui";
 
 type PlayState = "idle" | "playing" | "paused";
 
 function Note({ className }: { className: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={`note absolute w-8 opacity-40 ${className}`} aria-hidden="true">
-      <path d="M9 18V5l10-2v12" fill="none" className="stroke-cocoa" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+    <svg
+      viewBox="0 0 24 24"
+      className={`note absolute w-8 opacity-40 ${className}`}
+      aria-hidden="true"
+    >
+      <path
+        d="M9 18V5l10-2v12"
+        fill="none"
+        className="stroke-cocoa"
+        strokeWidth={2.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
       <circle cx={6} cy={18} r={3} className="fill-blush-deep stroke-cocoa" strokeWidth={2} />
       <circle cx={16} cy={15} r={3} className="fill-blush-deep stroke-cocoa" strokeWidth={2} />
     </svg>
@@ -22,6 +33,8 @@ export function SongScene({ onReady }: { onReady: () => void }) {
   const audioCtx = useRef<AudioContext | null>(null);
   const analyser = useRef<AnalyserNode | null>(null);
   const [state, setState] = useState<PlayState>("idle");
+  const sourceIndex = useRef(0);
+  const readySent = useRef(false);
 
   // Tonearm drops onto the record while it plays and lifts when it stops.
   useEffect(() => {
@@ -80,33 +93,79 @@ export function SongScene({ onReady }: { onReady: () => void }) {
     [],
   );
 
+  const markReady = () => {
+    if (readySent.current) return;
+    readySent.current = true;
+    onReady();
+  };
+
+  const attachAnalyser = async (a: HTMLAudioElement) => {
+    if (audioCtx.current) {
+      await audioCtx.current.resume().catch(() => {});
+      return;
+    }
+    try {
+      const ctx = new AudioContext();
+      if (ctx.state === "suspended") await ctx.resume();
+      // Only route audio through Web Audio if the context is actually running;
+      // otherwise leave native <audio> output untouched so playback never goes silent.
+      if (ctx.state !== "running") {
+        void ctx.close();
+        return;
+      }
+      const source = ctx.createMediaElementSource(a);
+      const node = ctx.createAnalyser();
+      node.fftSize = 256;
+      source.connect(node);
+      node.connect(ctx.destination);
+      audioCtx.current = ctx;
+      analyser.current = node;
+    } catch {
+      // No analyser: the song still plays, with a gentle fixed sway.
+    }
+  };
+
+  const playSource = (a: HTMLAudioElement, idx: number, fromStart: boolean) => {
+    const candidates = story.files.songSources;
+    const candidate = candidates[idx];
+    if (!candidate) {
+      setState("paused");
+      return;
+    }
+    sourceIndex.current = idx;
+    if (a.src !== new URL(candidate.src, window.location.href).href) {
+      a.src = candidate.src;
+      a.load();
+    }
+    if (fromStart || a.ended) a.currentTime = 0;
+    a.play().then(
+      () => {
+        setState("playing");
+        markReady();
+        void attachAnalyser(a);
+      },
+      () => {
+        if (idx + 1 < candidates.length) {
+          playSource(a, idx + 1, fromStart);
+        } else {
+          setState("paused");
+          markReady();
+        }
+      },
+    );
+  };
+
   const play = (fromStart: boolean) => {
     let a = audio.current;
     if (!a) {
-      a = new Audio(story.files.song);
+      a = new Audio();
       a.preload = "auto";
       a.addEventListener("ended", () => setState("paused"));
       audio.current = a;
-      try {
-        const ctx = new AudioContext();
-        const source = ctx.createMediaElementSource(a);
-        const node = ctx.createAnalyser();
-        node.fftSize = 256;
-        source.connect(node);
-        node.connect(ctx.destination);
-        audioCtx.current = ctx;
-        analyser.current = node;
-      } catch {
-        // No analyser: the song still plays, with a gentle fixed sway.
-      }
-      onReady();
+      const playableIdx = story.files.songSources.findIndex((s) => a!.canPlayType(s.type) !== "");
+      sourceIndex.current = playableIdx >= 0 ? playableIdx : 0;
     }
-    if (fromStart || a.ended) a.currentTime = 0;
-    void audioCtx.current?.resume();
-    a.play().then(
-      () => setState("playing"),
-      () => setState("paused"),
-    );
+    playSource(a, sourceIndex.current, fromStart);
   };
 
   const pause = () => {
@@ -118,26 +177,103 @@ export function SongScene({ onReady }: { onReady: () => void }) {
     <div ref={root} className="flex w-full flex-col items-center">
       <SceneTitle>{story.song.title}</SceneTitle>
       <div className="relative mt-4 h-[330px] w-[300px]">
-        <svg viewBox="0 0 260 190" className="sticker-shadow absolute top-0 left-0 w-[260px] overflow-visible" aria-hidden="true">
-          <rect x={10} y={30} width={240} height={150} rx={18} className="fill-sage stroke-cocoa" strokeWidth={5} />
-          <circle cx={110} cy={105} r={66} className="fill-cocoa-soft stroke-cocoa" strokeWidth={4} />
-          <g className="record" style={{ transformOrigin: "110px 105px", animationPlayState: state === "playing" ? "running" : "paused" }}>
+        <svg
+          viewBox="0 0 260 190"
+          className="sticker-shadow absolute top-0 left-0 w-[260px] overflow-visible"
+          aria-hidden="true"
+        >
+          <rect
+            x={10}
+            y={30}
+            width={240}
+            height={150}
+            rx={18}
+            className="fill-sage stroke-cocoa"
+            strokeWidth={5}
+          />
+          <circle
+            cx={110}
+            cy={105}
+            r={66}
+            className="fill-cocoa-soft stroke-cocoa"
+            strokeWidth={4}
+          />
+          <g
+            className="record"
+            style={{
+              transformOrigin: "110px 105px",
+              animationPlayState: state === "playing" ? "running" : "paused",
+            }}
+          >
             <circle cx={110} cy={105} r={60} className="fill-cocoa" />
-            <circle cx={110} cy={105} r={50} fill="none" className="stroke-cream" strokeWidth={1.5} opacity={0.25} />
-            <circle cx={110} cy={105} r={40} fill="none" className="stroke-cream" strokeWidth={1.5} opacity={0.25} />
-            <path d="M110 53 A52 52 0 0 1 150 72" fill="none" className="stroke-cream" strokeWidth={3} strokeLinecap="round" opacity={0.45} />
+            <circle
+              cx={110}
+              cy={105}
+              r={50}
+              fill="none"
+              className="stroke-cream"
+              strokeWidth={1.5}
+              opacity={0.25}
+            />
+            <circle
+              cx={110}
+              cy={105}
+              r={40}
+              fill="none"
+              className="stroke-cream"
+              strokeWidth={1.5}
+              opacity={0.25}
+            />
+            <path
+              d="M110 53 A52 52 0 0 1 150 72"
+              fill="none"
+              className="stroke-cream"
+              strokeWidth={3}
+              strokeLinecap="round"
+              opacity={0.45}
+            />
             <circle cx={110} cy={105} r={22} className="fill-blush stroke-cocoa" strokeWidth={3} />
-            <path d="M110 96 q-7 -7 -9 1 q0 5 9 10 q9 -5 9 -10 q-2 -8 -9 -1z" transform="translate(0 -6) scale(0.6)" style={{ transformOrigin: "110px 105px" }} className="fill-blush-deep" />
+            <path
+              d="M110 96 q-7 -7 -9 1 q0 5 9 10 q9 -5 9 -10 q-2 -8 -9 -1z"
+              transform="translate(0 -6) scale(0.6)"
+              style={{ transformOrigin: "110px 105px" }}
+              className="fill-blush-deep"
+            />
             <circle cx={110} cy={105} r={3.5} className="fill-cream" />
           </g>
           <g className="arm">
-            <path d="M212 58 L160 130" className="stroke-cocoa" strokeWidth={10} strokeLinecap="round" />
-            <path d="M212 58 L160 130" className="stroke-cream" strokeWidth={4} strokeLinecap="round" />
-            <rect x={148} y={122} width={22} height={16} rx={4} transform="rotate(-36 160 130)" className="fill-blush-deep stroke-cocoa" strokeWidth={3} />
+            <path
+              d="M212 58 L160 130"
+              className="stroke-cocoa"
+              strokeWidth={10}
+              strokeLinecap="round"
+            />
+            <path
+              d="M212 58 L160 130"
+              className="stroke-cream"
+              strokeWidth={4}
+              strokeLinecap="round"
+            />
+            <rect
+              x={148}
+              y={122}
+              width={22}
+              height={16}
+              rx={4}
+              transform="rotate(-36 160 130)"
+              className="fill-blush-deep stroke-cocoa"
+              strokeWidth={3}
+            />
             <circle cx={212} cy={58} r={13} className="fill-cream stroke-cocoa" strokeWidth={4} />
           </g>
           <circle cx={222} cy={150} r={8} className="fill-cream stroke-cocoa" strokeWidth={3} />
-          <circle cx={198} cy={158} r={5} className="fill-blush-deep stroke-cocoa" strokeWidth={3} />
+          <circle
+            cx={198}
+            cy={158}
+            r={5}
+            className="fill-blush-deep stroke-cocoa"
+            strokeWidth={3}
+          />
         </svg>
         <Note className="bottom-16 left-4" />
         <Note className="bottom-6 left-20" />
@@ -161,7 +297,16 @@ export function SongScene({ onReady }: { onReady: () => void }) {
           </SpringButton>
         )}
       </div>
-      {state === "idle" && <p className="mt-3 text-center text-base text-muted-foreground">{story.song.hint}</p>}
+      {state === "idle" && (
+        <p className="mt-3 text-center text-base text-muted-foreground">{story.song.hint}</p>
+      )}
+      <PhotoPolaroid
+        src={story.photos.sunlit.src}
+        alt={story.photos.sunlit.alt}
+        caption={story.photos.sunlit.caption}
+        className="mt-7 w-[240px] -rotate-2"
+        imageClassName="aspect-[4/3]"
+      />
     </div>
   );
 }

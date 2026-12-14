@@ -1,9 +1,19 @@
 import { animate } from "motion";
 import { useRef, useState } from "react";
 import { story } from "@/story/config";
-import { Doodle, Heart, prefersReducedMotion, SceneTitle, Tape } from "../ui";
+import { Doodle, Heart, PhotoPolaroid, prefersReducedMotion, SceneTitle, Tape } from "../ui";
 
-function FlipCard({ text, tilt, blush, onFlip }: { text: string; tilt: string; blush?: boolean; onFlip: () => void }) {
+function FlipCard({
+  text,
+  tilt,
+  blush,
+  onFlip,
+}: {
+  text: string;
+  tilt: string;
+  blush?: boolean;
+  onFlip: () => void;
+}) {
   const inner = useRef<HTMLSpanElement>(null);
   const [flipped, setFlipped] = useState(false);
   const flip = () => {
@@ -27,11 +37,15 @@ function FlipCard({ text, tilt, blush, onFlip }: { text: string; tilt: string; b
         className="block h-[150px] w-[270px] cursor-pointer rounded-2xl outline-hidden [perspective:900px] focus-visible:ring-4 focus-visible:ring-sage-deep"
       >
         <span ref={inner} className="relative block h-full w-full [transform-style:preserve-3d]">
-          <span className={`paper-card absolute inset-0 flex items-center justify-center [backface-visibility:hidden] ${blush ? "bg-blush" : "bg-sage"}`}>
+          <span
+            className={`paper-card absolute inset-0 flex items-center justify-center [backface-visibility:hidden] ${blush ? "bg-blush" : "bg-sage"}`}
+          >
             <Heart className="w-12 fill-paper" />
           </span>
           <span className="paper-card absolute inset-0 flex items-center justify-center px-4 [transform:rotateY(180deg)] [backface-visibility:hidden]">
-            <span className="font-hand text-5xl font-bold text-cocoa">{text}</span>
+            <span className="text-center font-hand text-4xl leading-tight font-bold text-cocoa">
+              {text}
+            </span>
           </span>
         </span>
       </button>
@@ -41,8 +55,10 @@ function FlipCard({ text, tilt, blush, onFlip }: { text: string; tilt: string; b
 
 export function LikesScene({ onReady }: { onReady: () => void }) {
   const count = useRef(0);
-  const flipped = () => {
+  const [showLittle, setShowLittle] = useState(false);
+  const flipped = (index: number) => {
     count.current += 1;
+    if (index === 1) setShowLittle(true);
     if (count.current === story.likes.cards.length) window.setTimeout(onReady, 700);
   };
   return (
@@ -53,9 +69,27 @@ export function LikesScene({ onReady }: { onReady: () => void }) {
       <Doodle kind="star" className="right-0 bottom-2 w-8" />
       <div className="mt-8 flex flex-col items-center gap-9">
         {story.likes.cards.map((text, i) => (
-          <FlipCard key={text} text={text} tilt={i === 0 ? "-rotate-2" : "rotate-2"} {...(i === 1 ? { blush: true } : {})} onFlip={flipped} />
+          <FlipCard
+            key={text}
+            text={text}
+            tilt={i === 0 ? "-rotate-2" : "rotate-2"}
+            {...(i === 1 ? { blush: true } : {})}
+            onFlip={() => flipped(i)}
+          />
         ))}
       </div>
+      {showLittle && (
+        <div className="bubble-pop mt-8">
+          <PhotoPolaroid
+            src={story.photos.little.src}
+            alt={story.photos.little.alt}
+            caption={story.photos.little.caption}
+            className="w-[230px] rotate-1"
+            imageClassName="aspect-[4/3]"
+            blush
+          />
+        </div>
+      )}
     </div>
   );
 }

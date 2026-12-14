@@ -25,6 +25,8 @@ export type CatProps = {
   patch?: Fur | undefined;
   asleep?: boolean;
   nervous?: boolean;
+  happy?: boolean;
+  crying?: boolean;
   headphones?: boolean;
   flower?: boolean;
   knead?: boolean;
@@ -38,6 +40,8 @@ export function Cat({
   patch,
   asleep = false,
   nervous = false,
+  happy = false,
+  crying = false,
   headphones = false,
   flower = false,
   knead = false,
@@ -168,13 +172,35 @@ export function Cat({
             {p && <circle cx={62} cy={62} r={34} className={p.fill} clipPath={`url(#${id}-head)`} />}
             <ellipse cx={100} cy={86} rx={50} ry={42} fill="none" className="stroke-cocoa" strokeWidth={5} />
 
-            <circle cx={68} cy={102} r={8} className="fill-blush-deep" opacity={0.450} />
-            <circle cx={132} cy={102} r={8} className="fill-blush-deep" opacity={0.450} />
+            <circle cx={68} cy={102} r={8} className="fill-blush-deep" opacity={happy ? 0.75 : 0.45} />
+            <circle cx={132} cy={102} r={8} className="fill-blush-deep" opacity={happy ? 0.75 : 0.45} />
 
             {asleep ? (
               <g fill="none" className="stroke-cocoa" strokeWidth={4}>
                 <path d="M71 88 Q80 96 89 88" />
                 <path d="M111 88 Q120 96 129 88" />
+              </g>
+            ) : happy ? (
+              <g fill="none" className="stroke-cocoa" strokeWidth={4.5}>
+                <path d="M70 89 Q80 77 90 89" />
+                <path d="M110 89 Q120 77 130 89" />
+              </g>
+            ) : crying ? (
+              <g>
+                <g ref={eyesRef} className="cat-eyes">
+                  <ellipse cx={80} cy={86} rx={8.5} ry={10} className="fill-cocoa" />
+                  <ellipse cx={120} cy={86} rx={8.5} ry={10} className="fill-cocoa" />
+                  <circle cx={83} cy={82} r={3.2} className="fill-sticker" />
+                  <circle cx={123} cy={82} r={3.2} className="fill-sticker" />
+                  <circle cx={77} cy={90} r={1.6} className="fill-sticker" />
+                  <circle cx={117} cy={90} r={1.6} className="fill-sticker" />
+                </g>
+                <path d="M68 74 Q78 69 88 73" fill="none" className="stroke-cocoa" strokeWidth={3.5} />
+                <path d="M132 74 Q122 69 112 73" fill="none" className="stroke-cocoa" strokeWidth={3.5} />
+                <path d="M71 93 Q80 98 89 93 Q80 100 71 93 Z" className="fill-sage stroke-cocoa" strokeWidth={1.8} />
+                <path d="M111 93 Q120 98 129 93 Q120 100 111 93 Z" className="fill-sage stroke-cocoa" strokeWidth={1.8} />
+                <path d="M76 98 q-5 9 0 13 q5 -4 0 -13 z" className="cat-tear fill-sage stroke-cocoa" strokeWidth={1.8} />
+                <path d="M124 98 q-5 9 0 13 q5 -4 0 -13 z" className="cat-tear cat-tear-delay fill-sage stroke-cocoa" strokeWidth={1.8} />
               </g>
             ) : (
               <g ref={eyesRef} className="cat-eyes">
@@ -195,8 +221,15 @@ export function Cat({
             )}
 
             <path d="M95 97 L105 97 L100 103 Z" className="fill-blush-deep stroke-cocoa" strokeWidth={2.500} />
+            {happy && <path d="M94 107 Q100 119 106 107 Z" className="fill-blush-deep stroke-cocoa" strokeWidth={2.2} />}
             <path
-              d={nervous ? "M90 110 q5 -4 10 0 q5 4 10 0" : "M100 103 Q94 112 87 106 M100 103 Q106 112 113 106"}
+              d={
+                nervous
+                  ? "M90 110 q5 -4 10 0 q5 4 10 0"
+                  : crying
+                    ? "M88 112 Q94 105 100 109 Q106 105 112 112"
+                    : "M100 103 Q94 112 87 106 M100 103 Q106 112 113 106"
+              }
               fill="none"
               className="stroke-cocoa"
               strokeWidth={3}
